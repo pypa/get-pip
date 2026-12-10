@@ -42,9 +42,11 @@ jobs:
       with:
         python-version: "3.7"
     - uses: actions/setup-python@v5
+      if: matrix.os != 'ubuntu-latest'
       with:
         python-version: "3.8"
     - uses: actions/setup-python@v5
+      if: matrix.os != 'ubuntu-latest'
       with:
         python-version: "3.9"
     - uses: actions/setup-python@v5
@@ -69,12 +71,29 @@ jobs:
     # Check that the scripts work.
     - run: nox -s check --no-error-on-missing-interpreters -db venv
 
+  ubuntu-legacy-python:
+    name: "work as advertised (Ubuntu, Python 3.8 and 3.9)"
+    # setup-python has no Python 3.8 or 3.9 builds for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+    - run: pip install nox!=2025.5.1
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.8"
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.9"
+    - run: nox -s check-3.8 check-3.9 -db venv
+
   all-checks:
     name: work as advertised
-    needs: [correctly-generated, work-as-advertised]
+    needs: [correctly-generated, work-as-advertised, ubuntu-legacy-python]
     if: always()
     runs-on: ubuntu-latest
     steps:
     - run: |
         test "${{ needs.correctly-generated.result }}" = success
         test "${{ needs.work-as-advertised.result }}" = success
+        test "${{ needs.ubuntu-legacy-python.result }}" = success
