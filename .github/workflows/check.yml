@@ -23,8 +23,7 @@ jobs:
     name: "work as advertised (${{ matrix.os }})"
     strategy:
       matrix:
-        # Python 3.8 and 3.9 are available on Ubuntu 24.04.
-        os: [ubuntu-24.04, windows-latest, macos-15-intel, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
     - uses: actions/checkout@v4
